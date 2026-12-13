@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XNotes — Private Notes for X (Twitter)</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --card: #ffffff;
+      --border: rgba(0, 0, 0, 0.08);
+      --text: #18181b;
+      --muted: #52525b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0c0e;
+        --card: #131518;
+        --border: rgba(255, 255, 255, 0.09);
+        --text: #f4f4f5;
+        --muted: #a1a1aa;
+      }
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      padding: 32px 20px;
+    }
+    .box {
+      max-width: 560px;
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 36px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px dashed var(--border);
+      margin-bottom: 16px;
+    }
+    .led {
+      width: 7px;
+      height: 7px;
+      border-radius: 99px;
+      background: #ff5500;
+    }
+    h1 { margin: 0 0 10px; font-size: 28px; letter-spacing: -0.025em; }
+    p { margin: 0 0 22px; color: var(--muted); line-height: 1.65; }
+    .links { display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; }
+    a { color: var(--text); font-weight: 600; text-decoration: none; border-bottom: 1px dashed var(--muted); padding-bottom: 2px; }
+    a:hover { border-bottom-style: solid; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="badge"><span class="led"></span>XNotes · Chrome MV3</div>
+    <h1>Private Notes for X (Twitter)</h1>
+    <p>Local-first, rename-proof private notes bound to permanent X user IDs. End-to-end encrypted with AES-256-GCM and synced via your own Google Drive, WebDAV, or S3 storage.</p>
+    <div class="links">
+      <a href="./privacy.html">Privacy Policy</a>
+      <a href="mailto:nobluue@gmail.com">Support</a>
+    </div>
+  </div>
+</body>
+</html>

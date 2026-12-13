@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — XNotes</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --card: #ffffff;
+      --border: rgba(0, 0, 0, 0.08);
+      --text: #18181b;
+      --muted: #52525b;
+      --code: #f4f4f5;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0c0e;
+        --card: #131518;
+        --border: rgba(255, 255, 255, 0.09);
+        --text: #f4f4f5;
+        --muted: #a1a1aa;
+        --code: #1c1f24;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 17px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .led {
+      width: 8px;
+      height: 8px;
+      border-radius: 99px;
+      background: #ff5500;
+    }
+    .meta {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    article {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px 34px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      margin: 28px 0 10px;
+      font-size: 17px;
+      letter-spacing: -0.01em;
+    }
+    p, li { color: var(--muted); }
+    strong { color: var(--text); }
+    ul { padding-left: 20px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--code);
+      color: var(--text);
+    }
+    hr {
+      border: none;
+      border-top: 1px dashed var(--border);
+      margin: 34px 0;
+    }
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="top">
+      <a class="brand" href="./index.html"><span class="led"></span>XNotes</a>
+      <span class="meta">Last updated: December 13, 2026</span>
+    </div>
+
+    <article>
+      <h1>Privacy Policy</h1>
+      <p><strong>XNotes — Private Notes for X (Twitter)</strong> is a local-first Chrome extension built with a strict zero-knowledge, zero-tracking architecture. The developer does not operate any backend servers and never collects, views, sells, or shares your personal data.</p>
+
+      <h2>1. Data Stored Locally</h2>
+      <ul>
+        <li>Your private notes, tags, observed X user ID (<code>rest_id</code>) to handle mappings, former handle history, and extension preferences are stored locally on your device using <code>chrome.storage.local</code>.</li>
+        <li>Your encryption passphrase is <strong>never written to disk</strong> and never transmitted to any server. Derived session keys exist only in volatile browser memory (<code>chrome.storage.session</code>) and are automatically wiped when you lock the session or close your browser.</li>
+      </ul>
+
+      <h2>2. Optional End-to-End Encrypted Cloud Sync</h2>
+      <ul>
+        <li>Cloud synchronization is completely optional and disabled by default.</li>
+        <li>If you enable sync via <strong>Google Drive</strong>, <strong>WebDAV</strong>, or <strong>S3-compatible storage</strong>, XNotes encrypts your entire note database locally using <code>AES-256-GCM</code> (key derived via <code>PBKDF2-SHA256</code> with 600,000 iterations and a unique random 96-bit IV per upload) before transmitting it directly from your browser to the cloud storage you chose.</li>
+        <li><strong>Google Drive Limited Use</strong>: When you authorize Google Drive, XNotes requests only the minimal non-sensitive scope <code>https://www.googleapis.com/auth/drive.appdata</code>. XNotes can only read and write its own encrypted file inside your hidden application data folder (<code>appDataFolder</code>) and cannot view or access any other files in your Google Drive. XNotes's use of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noreferrer">Google API Services User Data Policy</a>, including the Limited Use requirements.</li>
+      </ul>
+
+      <h2>3. Permissions</h2>
+      <ul>
+        <li><code>x.com</code> / <code>twitter.com</code>: Used solely to read permanent user IDs passively on pages you visit and render your private note badges locally.</li>
+        <li>Optional host permissions: Requested dynamically on demand for the single domain you configure when enabling WebDAV, S3, or Google Drive sync.</li>
+      </ul>
+
+      <h2>4. Analytics, Tracking &amp; Third Parties</h2>
+      <p>XNotes contains <strong>zero</strong> analytics, telemetry, ads, crash reporters, or third-party trackers. You may export or delete all local and synced data at any time from the extension settings.</p>
+
+      <h2>5. Contact</h2>
+      <p>If you have any questions about this privacy policy, please contact: <a href="mailto:nobluue@gmail.com">nobluue@gmail.com</a>.</p>
+
+      <hr />
+
+      <h1>隐私政策（中文）</h1>
+      <p><strong>XNotes — X / Twitter 私人备注</strong> 是一款坚持“本地优先、零追踪、端到端加密”的 Chrome 扩展。开发者不运营任何后台服务器，绝不收集、读取、出售或向第三方传输你的任何数据。</p>
+      <ul>
+        <li><strong>本地存储</strong>：所有私人备注、标签、永久用户 ID 映射与曾用名记录仅保存在你本机的 <code>chrome.storage.local</code> 中。</li>
+        <li><strong>端到端加密（E2EE）</strong>：同步口令永不落盘、永不上传，仅在内存会话 <code>chrome.storage.session</code> 中暂存派生密钥；同步前数据在本地通过 <code>AES-256-GCM</code> 加密，任何云端服务端仅能看到密文。</li>
+        <li><strong>Google Drive 最小权限</strong>：仅在用户主动启用 Google Drive 同步时申请 <code>drive.appdata</code> 非敏感权限，只能读写隐藏的应用专用目录，绝不访问你网盘中的其他文件。</li>
+        <li><strong>零追踪</strong>：本扩展不含任何统计分析、广告或第三方追踪代码，你可随时在设置页导出或彻底删除所有数据。</li>
+      </ul>
+    </article>
+
+    <footer>XNotes · Local-first &amp; End-to-End Encrypted</footer>
+  </main>
+</body>
+</html>
