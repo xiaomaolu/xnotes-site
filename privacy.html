@@ -117,8 +117,9 @@
 
       <h2>1. Data Stored Locally</h2>
       <ul>
-        <li>Your private notes, tags, observed X user ID (<code>rest_id</code>) to handle mappings, former handle history, and extension preferences are stored locally on your device using <code>chrome.storage.local</code>.</li>
+        <li>Your private notes, tags, LED color labels, observed X user ID (<code>rest_id</code>) to handle mappings, former handle history, and extension preferences are stored locally on your device using <code>chrome.storage.local</code>.</li>
         <li>Your encryption passphrase is <strong>never written to disk</strong> and never transmitted to any server. Derived session keys exist only in volatile browser memory (<code>chrome.storage.session</code>) and are automatically wiped when you lock the session or close your browser.</li>
+        <li><strong>Optional Fingerprint Unlock (Touch ID / Windows Hello)</strong>: If enabled, XNotes uses a 100% client-side WebAuthn PRF helper page (<code>biometric.html</code>) to derive a local hardware wrapping key and stores only the AES-256-GCM wrapped session key locally. No biometric data, passphrase, or key material ever leaves your device.</li>
       </ul>
 
       <h2>2. Optional End-to-End Encrypted Cloud Sync</h2>

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XNotes — Fingerprint Unlock</title>
+  <style>
+    :root {
+      --bg: #f7f7f8;
+      --card: #ffffff;
+      --surface: #f4f4f5;
+      --border: rgba(0, 0, 0, 0.10);
+      --border-strong: rgba(0, 0, 0, 0.24);
+      --text: #18181b;
+      --muted: #71717a;
+      --solid-bg: #18181b;
+      --solid-fg: #ffffff;
+      --ok: #10b981;
+      --danger: #dc2626;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0c0e;
+        --card: #131518;
+        --surface: #1b1e23;
+        --border: rgba(255, 255, 255, 0.10);
+        --border-strong: rgba(255, 255, 255, 0.24);
+        --text: #f4f4f5;
+        --muted: #8e95a0;
+        --solid-bg: #f4f4f5;
+        --solid-fg: #111315;
+        --ok: #34d399;
+        --danger: #f87171;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--card);
+      border: 1px dashed var(--border-strong);
+      border-radius: 16px;
+      padding: 24px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+    .icon-ring {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      position: relative;
+    }
+    .led {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 6px;
+      height: 6px;
+      border-radius: 99px;
+      background: #ff5500;
+      box-shadow: 0 0 6px rgba(255, 85, 0, 0.55);
+    }
+    .led.ok {
+      background: var(--ok);
+      box-shadow: 0 0 6px rgba(16, 185, 129, 0.55);
+    }
+    h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    p {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+    .btn {
+      margin-top: 4px;
+      width: 100%;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: none;
+      background: var(--solid-bg);
+      color: var(--solid-fg);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.14s ease;
+    }
+    .btn:hover { opacity: 0.88; }
+    .btn:disabled { opacity: 0.45; cursor: default; }
+    .status {
+      font-size: 12px;
+      min-height: 18px;
+      color: var(--muted);
+    }
+    .status.ok { color: var(--ok); }
+    .status.err { color: var(--danger); }
+    .foot {
+      font-size: 11px;
+      color: var(--muted);
+      opacity: 0.75;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon-ring">
+      <span id="led" class="led"></span>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" />
+        <path d="M14 13.12c0 2.38 0 6.38-1 8.88" />
+        <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02" />
+        <path d="M2 12a10 10 0 0 1 18-6" />
+        <path d="M2 16h.01" />
+        <path d="M21.8 16c.2-2 .131-5.354 0-6" />
+        <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2" />
+        <path d="M8.65 22c.21-.66.45-1.32.57-2" />
+        <path d="M9 6.8a6 6 0 0 1 9 5.2v2" />
+      </svg>
+    </div>
+    <h1 id="title">XNotes Fingerprint Unlock</h1>
+    <p id="desc">Verify locally with Touch ID or Windows Hello. Zero data leaves your device.</p>
+    <button id="btn-verify" class="btn">Verify with Fingerprint</button>
+    <div id="status" class="status"></div>
+    <div id="foot" class="foot">100% client-side WebAuthn PRF · Zero server calls</div>
+  </div>
+
+  <script>
+    (function () {
+      const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+      const mode = hash.get('mode') || '';
+      const extId = hash.get('extId') || '';
+      const nonce = hash.get('nonce') || '';
+      const saltB64 = hash.get('salt') || '';
+      const credB64 = hash.get('cred') || '';
+      const isZh = (hash.get('lang') || navigator.language || '').toLowerCase().startsWith('zh');
+
+      const copy = isZh
+        ? {
+            titleRegister: '绑定本机指纹解锁',
+            titleUnlock: '使用指纹解锁 XNotes',
+            descRegister: '通过 Touch ID / Windows Hello 生成本机硬件包装密钥，口令仍永不落盘。',
+            descUnlock: '验证本机指纹以解封本次会话密钥，无需重新输入同步口令。',
+            btnRegister: '验证指纹并绑定',
+            btnUnlock: '验证指纹解锁',
+            btnStep2: '再验证一次指纹以完成绑定',
+            working: '正在唤起系统指纹验证...',
+            noPrf: '当前系统或浏览器暂不支持 WebAuthn PRF 硬件密钥派生，请继续使用口令解锁。',
+            noExt: '请从 XNotes 插件内打开此页面。',
+            doneRegister: '指纹绑定成功，窗口即将关闭...',
+            doneUnlock: '已解锁会话，窗口即将关闭...',
+            foot: '100% 本地 WebAuthn PRF 硬件派生 · 零服务端传输',
+          }
+        : {
+            titleRegister: 'Enable Fingerprint Unlock',
+            titleUnlock: 'Unlock XNotes with Fingerprint',
+            descRegister: 'Bind Touch ID / Windows Hello to wrap your session key locally. Your passphrase is never stored.',
+            descUnlock: 'Verify your fingerprint to unwrap your session key without re-typing your passphrase.',
+            btnRegister: 'Verify & Enable',
+            btnUnlock: 'Verify with Fingerprint',
+            btnStep2: 'Verify once more to finalize binding',
+            working: 'Waiting for Touch ID / Windows Hello...',
+            noPrf: 'This browser or OS authenticator does not support WebAuthn PRF key derivation. Please continue using your passphrase.',
+            noExt: 'Please launch this page from the XNotes extension.',
+            doneRegister: 'Fingerprint enabled! Closing window...',
+            doneUnlock: 'Session unlocked! Closing window...',
+            foot: '100% client-side WebAuthn PRF · Zero server calls',
+          };
+
+      const elTitle = document.getElementById('title');
+      const elDesc = document.getElementById('desc');
+      const elBtn = document.getElementById('btn-verify');
+      const elStatus = document.getElementById('status');
+      const elLed = document.getElementById('led');
+      const elFoot = document.getElementById('foot');
+
+      elTitle.textContent = mode === 'register' ? copy.titleRegister : copy.titleUnlock;
+      elDesc.textContent = mode === 'register' ? copy.descRegister : copy.descUnlock;
+      elBtn.textContent = mode === 'register' ? copy.btnRegister : copy.btnUnlock;
+      elFoot.textContent = copy.foot;
+
+      function setStatus(msg, cls) {
+        elStatus.textContent = msg;
+        elStatus.className = 'status' + (cls ? ' ' + cls : '');
+      }
+
+      function base64ToBytes(b64) {
+        const bin = atob(b64);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      function bytesToBase64(bytes) {
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      function sendToExtension(payload) {
+        return new Promise((resolve, reject) => {
+          if (!window.chrome || !chrome.runtime || !chrome.runtime.sendMessage || !/^[a-p]{32}$/.test(extId)) {
+            reject(new Error(copy.noExt));
+            return;
+          }
+          chrome.runtime.sendMessage(extId, payload, (res) => {
+            if (chrome.runtime.lastError) {
+              reject(new Error(chrome.runtime.lastError.message));
+              return;
+            }
+            resolve(res);
+          });
+        });
+      }
+
+      if (!mode || !nonce || !saltB64 || !extId) {
+        elBtn.disabled = true;
+        setStatus(copy.noExt, 'err');
+        return;
+      }
+
+      let pendingCredentialRawId = credB64 ? base64ToBytes(credB64) : null;
+
+      async function evaluatePrfViaGet(rawIdBytes, saltBytes) {
+        const challenge = new Uint8Array(32);
+        crypto.getRandomValues(challenge);
+        const assertion = await navigator.credentials.get({
+          publicKey: {
+            challenge,
+            rpId: window.location.hostname,
+            allowCredentials: [{ id: rawIdBytes, type: 'public-key' }],
+            userVerification: 'required',
+            extensions: {
+              prf: { eval: { first: saltBytes } },
+            },
+          },
+        });
+        const ext = assertion && assertion.getClientExtensionResults ? assertion.getClientExtensionResults() : {};
+        const first = ext && ext.prf && ext.prf.results && ext.prf.results.first;
+        if (!first) {
+          throw new Error(copy.noPrf);
+        }
+        return new Uint8Array(first);
+      }
+
+      async function runFlow() {
+        elBtn.disabled = true;
+        setStatus(copy.working, '');
+        const saltBytes = base64ToBytes(saltB64);
+
+        try {
+          let prfOutput = null;
+          let finalCredB64 = credB64;
+
+          if (mode === 'register' && !pendingCredentialRawId) {
+            const challenge = new Uint8Array(32);
+            const userId = new Uint8Array(16);
+            crypto.getRandomValues(challenge);
+            crypto.getRandomValues(userId);
+
+            const cred = await navigator.credentials.create({
+              publicKey: {
+                challenge,
+                rp: { name: 'XNotes Local Vault', id: window.location.hostname },
+                user: { id: userId, name: 'xnotes-local-vault', displayName: 'XNotes Local Vault' },
+                pubKeyCredParams: [
+                  { alg: -7, type: 'public-key' },
+                  { alg: -257, type: 'public-key' },
+                ],
+                authenticatorSelection: {
+                  authenticatorAttachment: 'platform',
+                  residentKey: 'preferred',
+                  userVerification: 'required',
+                },
+                extensions: {
+                  prf: { eval: { first: saltBytes } },
+                },
+              },
+            });
+
+            if (!cred || !cred.rawId) {
+              throw new Error('Cancelled');
+            }
+            pendingCredentialRawId = new Uint8Array(cred.rawId);
+            finalCredB64 = bytesToBase64(pendingCredentialRawId);
+
+            const ext = cred.getClientExtensionResults ? cred.getClientExtensionResults() : {};
+            const prfRes = ext && ext.prf;
+            if (prfRes && prfRes.results && prfRes.results.first) {
+              prfOutput = new Uint8Array(prfRes.results.first);
+            } else if (prfRes && prfRes.enabled) {
+              // Platform authenticator enabled PRF but requires an assertion to evaluate the first secret
+              elBtn.disabled = false;
+              elBtn.textContent = copy.btnStep2;
+              setStatus(copy.btnStep2, '');
+              return;
+            } else {
+              throw new Error(copy.noPrf);
+            }
+          } else {
+            if (!pendingCredentialRawId) {
+              throw new Error('Missing credential ID');
+            }
+            finalCredB64 = bytesToBase64(pendingCredentialRawId);
+            prfOutput = await evaluatePrfViaGet(pendingCredentialRawId, saltBytes);
+          }
+
+          const reply = await sendToExtension({
+            type: 'BIOMETRIC_RESULT',
+            nonce,
+            credentialId: finalCredB64,
+            prfOutputBase64: bytesToBase64(prfOutput),
+          });
+
+          if (!reply || !reply.ok) {
+            throw new Error((reply && reply.error) || 'Extension rejected verification');
+          }
+
+          elLed.classList.add('ok');
+          setStatus(mode === 'register' ? copy.doneRegister : copy.doneUnlock, 'ok');
+          setTimeout(() => window.close(), 650);
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : String(err);
+          setStatus(msg, 'err');
+          elBtn.disabled = false;
+        }
+      }
+
+      elBtn.addEventListener('click', () => {
+        void runFlow();
+      });
+    })();
+  </script>
+</body>
+</html>
